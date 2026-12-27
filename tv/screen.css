@@ -1379,12 +1379,3 @@ body.library {background:#09090b;color:#faf9fa;padding:1.8vw 4.6vw 2vw;}
 .details-actions button:focus,.details-actions button:hover {background:#dc1232;box-shadow:0 0 0 .18vw #fff;}
 .details-actions svg {width:1.5vw;height:1.5vw;margin-right:.62vw;}
 .details-actions small {margin-left:auto;color:#dedde1;font-size:1.14vw;}
-
-/* Text labels leave the third-party logo files out of the public package. */
-.channel .brand-art { font: 800 2.42vw Arial,sans-serif; letter-spacing:-.12vw; white-space:nowrap; max-width:none; max-height:none; }
-.channel .art-youtube { color:#14161b; }
-.channel .art-netflix { color:#ff2336; letter-spacing:.02vw; font-size:2.04vw; }
-.channel .art-coupang { color:#fff; font-size:1.96vw; }
-.channel .art-plex { color:#ffc142; font-size:3vw; }
-.channel .nas-photo { height:auto; width:31%; border-radius:18%; }
-.cover .fan img {object-position:74% center;}

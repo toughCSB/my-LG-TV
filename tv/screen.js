@@ -428,11 +428,13 @@
     );
   }
   function artMarkup(k) {
-    var labels = { youtube: 'YouTube', netflix: 'NETFLIX', coupang: 'coupang play', plex: 'Plex' };
-    if (labels[k]) return '<span class="brand-art art-' + k + '">' + labels[k] + '</span>';
+    if (k === 'youtube') return '<img class="brand-art art-youtube" src="art/youtube.png" alt="YouTube">';
+    if (k === 'netflix') return '<img class="brand-art art-netflix" src="art/netflix.png" alt="넷플릭스">';
+    if (k === 'coupang') return '<img class="brand-art art-coupang" src="art/coupang.webp" alt="쿠팡플레이">';
+    if (k === 'plex') return '<img class="brand-art art-plex" src="art/plex.png" alt="Plex">';
     return (
       '<span class="myvideo-art">' +
-      '<img class="nas-photo" src="mytv-80.png" alt="MyTV">' +
+      '<img class="nas-photo" src="art/nas.png" alt="DS923+">' +
       '<span class="mv-copy"><strong class="mv-title">My Video</strong><em class="mv-sub">DS923+</em></span>' +
       '</span>'
     );

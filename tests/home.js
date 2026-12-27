@@ -46,7 +46,8 @@ export async function testHome(page, url, setWeather) {
   assert.match(await page.locator(".forecast-row").last().innerText(), /내일[\s\S]*100%/);
   assert.match(await page.locator(".current-block").innerText(), /대체로 맑음/);
   assert.equal(await page.locator(".channel.coupang").getAttribute("aria-label"), "쿠팡플레이");
-  assert.equal(await page.locator(".channel.coupang .art-coupang").innerText(), "coupang play");
+  assert.equal(await page.locator(".channel.coupang img").getAttribute("alt"), "쿠팡플레이");
+  assert.equal(await page.locator(".channel.coupang img").getAttribute("src"), "art/coupang.webp");
   assert.ok(await page.locator(".period-data").evaluateAll(els=>els.every(el=>el.scrollWidth<=el.clientWidth+1)));
   assert.equal(
     await page.evaluate(() => document.documentElement.scrollHeight),

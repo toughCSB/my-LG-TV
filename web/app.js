@@ -512,9 +512,14 @@ function settings() {
  <section class="panel stack"><h2>전원 종료 보호</h2>${muted(c2Test() ? '48C2 전원 종료, HDMI 전환과 원격 키 입력은 차단됩니다. 테스트 시청 기록과 규칙은 서버 재시작 시 초기화됩니다.' : '시간이 끝나면 MyTV로 돌아옵니다. 시청 중 부모가 즉시 종료하면 거실 TV 전원도 끕니다. HDMI와 작업용 TV는 보호합니다.')}${s.demo ? B('reset', '체험 초기화') : ''}</section></div></div>`;
 }
 function stationArt(key) {
-  const labels = {youtube:'YouTube', netflix:'NETFLIX', coupang:'coupang play', plex:'Plex'};
-  if (Object.hasOwn(labels,key)) return '<span class="station-art art-' + key + '">' + labels[key] + '</span>';
-  return '<span class="station-myvideo"><img class="station-nas-photo" src="/tv/mytv-80.png" alt="MyTV" /><span class="station-mv-copy"><b>My Video</b><em>DS923+</em></span></span>';
+  if (key === 'youtube')
+    return '<img class="station-art art-youtube" src="/tv/art/youtube.png" alt="YouTube" />';
+  if (key === 'netflix')
+    return '<img class="station-art art-netflix" src="/tv/art/netflix.png" alt="넷플릭스" />';
+  if (key === 'coupang')
+    return '<img class="station-art art-coupang" src="/tv/art/coupang.webp" alt="쿠팡플레이" />';
+  if (key === 'plex') return '<img class="station-art art-plex" src="/tv/art/plex.png" alt="Plex" />';
+  return '<span class="station-myvideo"><img class="station-nas-photo" src="/tv/art/nas.png" alt="DS923+" /><span class="station-mv-copy"><b>My Video</b><em>DS923+</em></span></span>';
 }
 function targetControls(name, id, isNas, canLaunch) {
   if (isNas) return '<div class="tile-actions">' + B('goMedia','영상 관리','compact') + '</div>';

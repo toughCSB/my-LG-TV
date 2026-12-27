@@ -1,0 +1,27 @@
+[
+  {
+    "file": "tv/art/youtube.png",
+    "source": "https://brand.youtube/youtube-logo/",
+    "sha256": "9d9674fdc18083dad15563ef34773ec5337db21aa4ce75c45977a894784d728f"
+  },
+  {
+    "file": "tv/art/netflix.png",
+    "source": "https://brand.netflix.com/en/assets/logos/",
+    "sha256": "ce5ea4082631428eafcff63b01c85d0a3065eb81baa023128fc022f74ae2220d"
+  },
+  {
+    "file": "tv/art/coupang.webp",
+    "source": "https://www.coupangplay.com/",
+    "sha256": "b1b7851ccc11821311834af071335ab132e2551b0ca362bd4a2a9081dd92fb18"
+  },
+  {
+    "file": "tv/art/plex.png",
+    "source": "https://www.plex.tv/press/brand/",
+    "sha256": "c46d824e7dd52de39722fc031251ba2b9e21c0d2d6388940db46f19fd38c6c08"
+  },
+  {
+    "file": "tv/art/nas.png",
+    "source": "https://www.synology.com/en-global/company/news/article/DS923plus",
+    "sha256": "6bf7f8367b210c7198beb7318a2c9e74c1b34c038fb634e845c4da1a53b47b08"
+  }
+]

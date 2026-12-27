@@ -52,7 +52,7 @@ if (c2) {
   fs.writeFileSync(page, fs.readFileSync(page,'utf8').replace('<script src="screen.js">',
     '<script src="legacy-probe.js"></script>\n    <script src="screen.js">'));
 }
-for (const name of ["library.png","variety.png","movie-shelf.png","collector.png","cinema.png","covers.png"]) {
+for (const name of ["youtube.png","netflix.png","coupang.webp","plex.png","nas.png","library.png","variety.png","movie-shelf.png","collector.png","cinema.png","covers.png"]) {
   fs.copyFileSync(path.join('tv', 'art', name), path.join(stageArt, name));
 }
 fs.copyFileSync('tv/services.cjs', path.join(stage, 'services.js'));

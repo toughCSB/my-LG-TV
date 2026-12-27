@@ -116,7 +116,8 @@ try {
   const artLoaded = await p.evaluate(() =>
     Array.from(document.querySelectorAll('.channel img')).every((img) => img.complete && img.naturalWidth > 0)
   );
-  assert.equal(await p.locator('.channel .brand-art').count(), 4);
+  assert.deepEqual(await p.locator('.channel img').evaluateAll(images => images.map(i=>i.getAttribute('src'))),
+    ['art/youtube.png','art/netflix.png','art/coupang.webp','art/plex.png','art/nas.png']);
   assert.equal(await p.locator('.channel.nas img').count(), 1);
   assert.ok(artLoaded, '패키지 IPK 내부 공개용 아트워크 이미지 로드 실패');
   await p.locator('body[data-theme="ambient"] #panorama img').waitFor();

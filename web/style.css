@@ -1329,13 +1329,3 @@ dialog .row {
     padding: 8px;
   }
 }
-
-.station .station-art {font:800 19px Arial,sans-serif;white-space:nowrap;letter-spacing:-.6px;max-width:none;max-height:none;}
-.station .art-netflix {color:#ff2336;letter-spacing:.1px;}
-.station .art-coupang {color:white;font-size:16px;}
-.station .art-plex {color:#ffc142;font-size:24px;}
-.station .station-nas-photo {height:auto;width:28%;border-radius:18%;}
-
-.usage-icon .station-art {max-width:100%;max-height:none;width:auto;font:800 10px/1 Arial,sans-serif;letter-spacing:-.45px;white-space:nowrap;}
-.usage-icon .art-plex {font-size:15px;color:#ffc142;}
-.usage-icon .art-coupang {font-size:9px;letter-spacing:-.52px;}

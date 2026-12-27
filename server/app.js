@@ -30,7 +30,7 @@ const staticFiles = {
   ...Object.fromEntries(scenes.map((name) => ['/tv/scenes/' + name, 'tv/scenes/' + name])),
   '/tv/screen.css': 'tv/screen.css',
   '/tv/orbit.png': 'tv/orbit.png',
-  ...Object.fromEntries(["library.png","variety.png","movie-shelf.png","collector.png","cinema.png","covers.png"].map(name => ['/tv/art/' + name, 'tv/art/' + name])),
+  ...Object.fromEntries(["youtube.png","netflix.png","coupang.webp","plex.png","nas.png","library.png","variety.png","movie-shelf.png","collector.png","cinema.png","covers.png"].map(name => ['/tv/art/' + name, 'tv/art/' + name])),
   '/tv/services.js': 'tv/services.cjs',
   '/tv/webOSTV.js':
     'node_modules/@webos-tools/cli/files/templates/tv-sdk-templates/bootplate-web/webOSTVjs-1.2.13/webOSTV.js',
