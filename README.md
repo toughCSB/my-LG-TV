@@ -13,7 +13,13 @@
 
 [빌드 없이 설치하는 방법](docs/SETUP.md#빌드-없이-ipk-설치하기) · [릴리스 안내](https://github.com/toughCSB/my-LG-TV/releases/tag/v0.4.19) · [SHA-256 확인값](https://github.com/toughCSB/my-LG-TV/releases/download/v0.4.19/SHA256SUMS.txt)
 
-IPK에는 TV 앱만 들어 있습니다. TV에 설치할 때는 **LG Developer Mode**가 필요하고, 시청 승인과 NAS 영상 재생에는 **[같은 네트워크의 MyTV 관리 서버](docs/SETUP.md#2-nas에서-관리-서버-준비)**가 필요합니다. 다른 모델은 [호환 조건](#우리-집-lg-tv에서도-가능할까요)을 먼저 확인하세요.
+IPK에는 TV 앱만 들어 있습니다. TV 설치에는 **LG Developer Mode**, 시청 승인과 NAS 영상 재생에는 **같은 네트워크의 MyTV 관리 서버**가 필요합니다. 다른 TV 모델은 [호환 조건](#우리-집-lg-tv에서도-가능할까요)을 먼저 확인하세요.
+
+## NAS 관리 서버 다운로드
+
+**시놀로지 DS923+라면 [① AMD64 이미지](https://github.com/toughCSB/my-LG-TV/releases/download/server-v0.4.19/mytv-manager-0.4.19-linux-amd64.tar)와 [② 설치 설정 파일](https://github.com/toughCSB/my-LG-TV/releases/download/server-v0.4.19/docker-compose.yml) 두 개만 받으세요.** Docker 이미지에 Node.js와 관리 서버, 부모폰 웹앱이 들어 있습니다. NAS에 Node.js를 따로 설치할 필요가 없습니다.
+
+[ARM64 이미지](https://github.com/toughCSB/my-LG-TV/releases/download/server-v0.4.19/mytv-manager-0.4.19-linux-arm64.tar) · [시놀로지 설치 순서](#시놀로지-nas에-관리-서버-설치하기) · [AI에 물어볼 때](#설치가-어렵다면-ai에-이렇게-요청하세요) · [서버 릴리스](https://github.com/toughCSB/my-LG-TV/releases/tag/server-v0.4.19) · [SHA-256](https://github.com/toughCSB/my-LG-TV/releases/download/server-v0.4.19/SHA256SUMS.txt)
 
 ![MyTV 홈. 서울 시각과 강남구 이틀 예보, 다섯 개 앱과 시간 요청 바로가기](docs/screenshots/tv-home.jpg)
 
@@ -30,7 +36,7 @@ TV 앱 스토어에서 **Developer Mode**를 검색해 보세요. 이 앱을 설
 1. **TV에서 개발자 모드 켜기** — [LG 개발자 계정](https://webostv.developer.lge.com/)을 만들고 TV 앱 스토어에서 **Developer Mode**를 설치합니다. 앱에서 로그인한 뒤 **Dev Mode Status**를 켜면 TV가 재부팅됩니다.
 2. **PC에서 설치 파일 받기** — PC와 TV를 같은 네트워크에 연결합니다. [모델에 맞는 IPK](#tv-앱-다운로드)와 PC용 [webOS Dev Manager](https://github.com/webosbrew/dev-manager-desktop/releases/latest)를 내려받습니다.
 3. **TV에 설치하기** — TV의 Developer Mode 앱에서 **Key Server**를 켭니다. PC의 webOS Dev Manager에 TV의 IP와 **Passphrase**를 입력해 연결하고 **Apps → Install**에서 내려받은 IPK를 선택합니다. [단계별 안내](docs/SETUP.md#빌드-없이-ipk-설치하기)
-4. **가족 기기 연결하기** — [NAS에 관리 서버를 준비](docs/SETUP.md#2-nas에서-관리-서버-준비)하고 부모폰을 등록합니다. 부모폰에서 발급한 **8자리 연결 번호**를 TV의 MyTV 앱에 입력하면 됩니다.
+4. **가족 기기 연결하기** — [NAS에 관리 서버를 설치](#시놀로지-nas에-관리-서버-설치하기)하고 부모폰을 등록합니다. 부모폰에서 발급한 **8자리 연결 번호**를 TV의 MyTV 앱에 입력하면 됩니다.
 
 처음엔 [홈 화면 스타일](tv/screen.css)에서 배경색이나 버튼 크기를 바꿔 다시 빌드해 보세요. 앱 바로가기는 [서비스 목록](tv/services.cjs)과 [홈 화면 코드](tv/screen.js)의 `home()`에서 구성합니다.
 
@@ -39,6 +45,98 @@ TV 앱 스토어에서 **Developer Mode**를 검색해 보세요. 이 앱을 설
 
 > [!IMPORTANT]
 > 이 프로젝트는 **Synology DS923+ 한 대, LG SJ8570 한 대, Android 휴대폰 두 대가 같은 집 네트워크에 있는 환경**에 맞춰 만들었습니다. NAS가 켜져 있어야 하며 TV와 부모폰이 서로 다른 망에 있으면 예제를 그대로 사용할 수 없습니다. 기본 설정은 관찰 모드입니다. 다른 TV 모델을 쓰면 제어 코드와 실제 동작을 먼저 확인하세요.
+
+## 시놀로지 NAS에 관리 서버 설치하기
+
+DSM 7.2 이상에서 **패키지 센터 → Container Manager**를 설치할 수 있는 NAS를 기준으로 설명합니다. 이 예제는 거실 SJ8570용입니다. NAS와 TV는 같은 집 네트워크에 두고 부모폰은 집 Wi-Fi에 연결합니다. 공유기에서 외부 포트를 열 필요가 없습니다.
+
+### 1. NAS에 맞는 이미지 한 개 고르기
+
+| NAS의 CPU 아키텍처 | 받을 파일 |
+| --- | --- |
+| `x86_64` · Intel 또는 AMD 64비트, DS923+ 포함 | [mytv-manager-0.4.19-linux-amd64.tar](https://github.com/toughCSB/my-LG-TV/releases/download/server-v0.4.19/mytv-manager-0.4.19-linux-amd64.tar) |
+| `aarch64` · ARM 64비트, Container Manager 지원 모델 | [mytv-manager-0.4.19-linux-arm64.tar](https://github.com/toughCSB/my-LG-TV/releases/download/server-v0.4.19/mytv-manager-0.4.19-linux-arm64.tar) |
+
+[시놀로지 모델별 CPU 표](https://kb.synology.com/ko-kr/DSM/tutorial/What_kind_of_CPU_does_my_NAS_have)에서 모델명을 검색하거나 NAS 터미널에서 `uname -m`을 실행합니다. 32비트 ARM용 이미지는 제공하지 않습니다. 두 이미지의 크기는 각각 약 194 MB입니다. **선택한 TAR 파일은 압축을 풀지 마세요.** 두 모델 모두 [docker-compose.yml](https://github.com/toughCSB/my-LG-TV/releases/download/server-v0.4.19/docker-compose.yml)을 함께 받습니다.
+
+### 2. 설정과 시청 기록을 저장할 폴더 만들기
+
+1. DSM **File Station**에서 `docker` 공유 폴더 아래에 `mytv`를 만들고 그 안에 `data`를 만듭니다. 예시 경로는 `/volume1/docker/mytv/data`입니다. 프로젝트 폴더는 `mytv`, 그 안의 `data`는 등록 정보와 시청 기록을 보관할 위치입니다.
+2. 관리 서버를 실행할 NAS 계정에 프로젝트 경로를 열 수 있는 권한과 `data` 폴더 **읽기·쓰기** 권한을 줍니다. 영상 폴더에는 **읽기** 권한만 줍니다. 다른 사용자가 `data`를 열 수 없도록 보호하세요.
+3. NAS 터미널에서 `id mytv`를 실행합니다. `mytv`는 사용할 NAS 계정명으로 바꿉니다. 출력이 `uid=1026(mytv) gid=100(users)`라면 다음 단계의 값은 `1026:100`입니다. 계정마다 숫자가 다릅니다.
+
+### 3. 이미지 가져오기와 프로젝트 생성
+
+1. **Container Manager → 이미지 → 작업 → 가져오기 → 파일에서 추가**에서 PC에 받은 `.tar`를 선택합니다. 이미지 목록에 `localhost/mytv-manager`와 태그 `0.4.19`가 표시되는지 확인합니다. [시놀로지 이미지 관리 안내](https://kb.synology.com/index.php/ko-kr/DSM/help/ContainerManager/docker_image?version=7)
+2. **프로젝트 → 생성**을 누릅니다. 이름은 `mytv`, 경로는 위에서 만든 `/volume1/docker/mytv`로 지정합니다. 원본에서 `docker-compose.yml`을 업로드하거나 [설정 파일 내용](deploy/synology/docker-compose.yml)을 편집기에 붙여 넣습니다. [시놀로지 프로젝트 안내](https://kb.synology.com/index.php/ko-kr/DSM/help/ContainerManager/docker_project?version=7)
+3. 시작 전에 아래 **세 값**을 수정합니다. NAS와 TV는 공유기에서 주소를 예약해 두면 재연결이 편합니다. NAS 주소를 적는 줄의 `&nas`와 다음 줄의 `*nas`는 두 곳에서 같은 주소를 쓰게 하는 YAML 문법입니다. 그대로 두세요.
+
+| 설정 파일에서 찾을 줄 | 바꿀 값 |
+| --- | --- |
+| `user: "1026:100"` | 앞에서 확인한 NAS 서비스 계정의 UID와 GID |
+| `PARENT_BIND: &nas "192.168.50.10"` | NAS의 실제 집 안 IPv4 주소 |
+| `TV_HOST: "192.168.50.20"` | TV 네트워크 설정에 표시된 IPv4 주소 |
+
+4. 처음에는 `TV_CONTROL: "observe"`를 유지합니다. 아래 영상 폴더 설정은 나중에 해도 됩니다. Web Station 포털 설정은 건너뛰고 프로젝트를 시작합니다. 예제는 호스트 네트워크를 사용하므로 별도 포트 매핑이 필요 없습니다.
+5. **컨테이너** 목록에서 `onair` 서비스가 실행 중인지 확인합니다. TV에 기기 제어 요청이 뜨면 방금 설치한 NAS에서 보낸 것인지 확인하고 허용하세요. 부모폰의 Chrome에서 `http://192.168.50.10:4382`를 열어 등록 화면을 확인합니다. 예시 IP를 실제 NAS 주소로 바꾸세요.
+
+> [!IMPORTANT]
+> `localhost/mytv-manager:0.4.19`는 가져온 이미지의 로컬 이름입니다. 이미지 파일을 먼저 가져와야 합니다. 이미 MyTV 서버를 운영 중이라면 같은 포트로 두 번째 서버를 시작하지 마세요. 등록 정보가 들어 있는 기존 데이터 폴더는 그대로 보존하세요.
+
+### 4. 부모폰 등록과 TV 연결
+
+**부모폰**에서 사용하는 주소의 포트는 **4382**, **TV**에서 사용하는 주소의 포트는 **4381**입니다. 기본 HTTP 연결은 암호화되지 않습니다. 설치형 PWA를 사용할 경우 [내부 HTTPS 설정](docs/SETUP.md#선택-사항--chrome-설치형-웹앱)을 먼저 하고 해당 주소에서 등록하세요.
+
+1. **Container Manager → 컨테이너 → 실행 중인 MyTV 컨테이너 → 작업 → 터미널 열기**에서 새 셸(`/bin/sh`)을 만듭니다. [시놀로지 컨테이너 안내](https://kb.synology.com/index.php/ko-kr/DSM/help/ContainerManager/docker_container?version=7)
+2. 아래 명령을 **컨테이너 터미널에서 한 줄씩** 실행합니다. 엄마와 아빠의 번호를 각각 해당 폰에 10분 안에 입력합니다. 사용할 폰만 등록해도 됩니다. 마지막 명령은 TV에서 부모 모드를 사용할 때만 실행합니다.
+
+```sh
+cd /app
+node scripts/parents.js mom
+node scripts/parents.js dad
+node scripts/parents.js init-pin
+```
+
+3. 부모폰 설정에서 제어 대상 TV를 확인합니다. **SJ8570 계열임을 확인한 뒤** 프로젝트의 YAML 편집기에서 `TV_CONTROL: "observe"`를 `TV_CONTROL: "SJ8570"`으로 바꾸고 변경을 적용해 컨테이너를 다시 만듭니다. 데이터 경로는 유지합니다. 다른 모델은 [환경별 수정 지점](#우리-집과-환경이-다르다면)을 참고하세요.
+4. 부모폰에서 **설정 → 기기 연결 → TV 런처 → 번호 발급**을 누릅니다. TV의 MyTV 앱에서 `http://192.168.50.10:4381`의 IP를 실제 NAS 주소로 바꿔 입력하고 **8자리 연결 번호**를 3분 안에 입력합니다.
+5. 부모폰에서 5분을 미리 승인하고 YouTube를 켜 보세요. 시간이 줄고 만료 시 MyTV로 돌아오는지 확인하세요. 미승인 실행, HDMI 보호까지 확인하기 전에는 기존 TV 잠금을 유지하세요.
+
+### 5. My Video에 영상 폴더 연결하기
+
+처음에는 네 분류가 비어 있습니다. YAML의 `volumes` 아래에서 사용할 항목의 줄 앞에 있는 `#`을 지우고 **첫 번째 콜론 왼쪽 경로만** 본인 NAS에 실제로 존재하는 영상 폴더로 바꿉니다. 예를 들어 영화만 공유한다면 다음 줄 하나를 활성화합니다.
+
+```yaml
+      - "/volume1/video/movies:/media/21.MOVIE:ro"
+```
+
+기존 `./data` 연결과 `:ro`는 유지하세요. 나머지 분류는 필요할 때 같은 방식으로 연결합니다. NAS 전체를 마운트하지 마세요. 프로젝트에 변경 사항을 적용하고 시청 승인 후 **My Video**를 엽니다.
+
+**Plex는 선택 사항**입니다. 같은 NAS에서 Plex를 쓰고 [경로 매칭 조건](docs/SETUP.md#plex-포스터-연결)을 충족하면 프로젝트 폴더의 `.mytv-plex` 파일을 서버 계정만 읽을 수 있도록 준비하고 YAML의 마지막 토큰 마운트 줄을 활성화합니다. 경로가 다르면 원본 파일 탐색은 가능해도 포스터가 표시되지 않을 수 있습니다.
+
+<details>
+<summary>실행이 안 될 때와 업데이트할 때 확인할 것</summary>
+
+| 증상 | 확인할 곳 |
+| --- | --- |
+| 이미지 다운로드 오류 또는 `exec format error` | 이미지 탭에서 CPU에 맞는 TAR를 가져왔는지, 이름과 버전이 YAML과 같은지 확인합니다. |
+| `EACCES` 또는 `permission denied` | `user` 숫자와 `data` 폴더 권한을 확인합니다. 루트 계정으로 바꾸거나 모든 사용자에게 쓰기 권한을 주지 마세요. |
+| `EADDRNOTAVAIL` 또는 `EADDRINUSE` | NAS 주소가 맞는지, 기존 MyTV나 다른 서비스가 4381·4382 포트를 사용 중인지 확인합니다. |
+| 폰에서 접속할 수 없음 | 폰과 NAS의 사설 IPv4 앞 세 묶음이 같은지, 게스트 Wi-Fi 격리나 NAS 방화벽이 차단하는지 확인합니다. |
+| 시청 제어가 안 됨 | 관찰 모드인지, TV 기기 제어와 앱 등록을 각각 완료했는지 확인합니다. 연결이 끊기면 외부 앱을 즉시 차단할 수 없습니다. |
+
+업데이트 전에는 프로젝트를 중지하고 `data`와 YAML을 안전하게 백업합니다. 새 이미지를 가져와 YAML의 이미지 태그를 바꾸고 기존 데이터 경로로 프로젝트를 다시 시작합니다. 이전 이미지는 정상 동작을 확인할 때까지 보관합니다.
+
+</details>
+
+### 설치가 어렵다면 AI에 이렇게 요청하세요
+
+```text
+https://github.com/toughCSB/my-LG-TV 의 README와 deploy/synology/docker-compose.yml을 읽고,
+내 시놀로지 NAS에 MyTV 관리 서버를 빌드 없이 설치하도록 한 단계씩 안내해 줘.
+NAS 모델과 DSM 버전, TV 모델, 내부 IP, 서비스 계정 UID:GID, 공유할 폴더를 먼저 물어보고
+맞는 이미지 링크와 내 환경용 YAML을 만들어 줘. 처음엔 observe로 두고 부모폰 등록과 TV 연결까지 도와줘.
+비밀번호·PIN·토큰은 묻지 말고 외부 포트 개방이나 기존 데이터 삭제는 하지 마.
+```
 
 ## 가족이 사용하는 방법
 
@@ -169,14 +267,16 @@ npm run demo
 
 | 차이 | 먼저 확인하거나 바꿀 곳 |
 | --- | --- |
-| NAS 주소, TV 주소, 사용자 권한 | [환경 변수 예시](deploy/nas/.env.example)의 IP, UID, GID를 실제 값으로 교체합니다. 예시 주소는 그대로 쓰지 마세요. |
+| NAS 주소, TV 주소, 사용자 권한 | 이미지 설치는 [시놀로지 YAML](deploy/synology/docker-compose.yml), 소스 설치는 [환경 변수 예시](deploy/nas/.env.example)의 IP, UID, GID를 실제 값으로 교체합니다. |
 | 다른 TV 모델 | [모델 확인 및 제어](server/tv.js)의 `controllable`, [앱 식별](tv/services.cjs), [TV 접속 허용 조건](server/app.js)을 확인합니다. 모델 검사를 없애면 예상하지 못한 기기를 제어할 수 있습니다. |
 | 게스트 Wi-Fi, VLAN, 별도 서브넷 | 기본 부모폰 검사는 동일한 사설 IPv4 `/24`를 요구합니다. 네트워크 격리, 멀티캐스트, 프록시의 클라이언트 주소 전달도 확인합니다. |
-| NAS 폴더 구성 | [Compose 마운트](deploy/nas/compose.yaml)의 원본 경로를 바꿉니다. 내부 경로까지 바꾸면 [TV 분류](tv/screen.js)의 `movieRoot`, `addShelf`, `collection`도 수정합니다. |
+| NAS 폴더 구성 | [이미지용](deploy/synology/docker-compose.yml) 또는 [소스용](deploy/nas/compose.yaml) 설정에서 원본 경로를 바꿉니다. 내부 경로까지 바꾸면 [TV 분류](tv/screen.js)의 `movieRoot`, `addShelf`, `collection`도 수정합니다. |
 | 지역과 시간대 | [예보 조회](server/weather.js), [홈 시계와 날씨](tv/horizon.js), [날짜별 집계](server/time.js)의 서울 기준을 함께 검토합니다. |
 | Plex 설치 위치와 라이브러리 경로 | [Plex 연동](server/plex.js)은 같은 NAS의 Plex와 지정한 네 폴더를 가정합니다. [경로 매칭과 토큰 권한](docs/SETUP.md#plex-포스터-연결)을 확인하세요. |
 
 ## 어디까지 확인했나
+
+**NAS 이미지 0.4.19**는 두 CPU용 이미지의 레이어와 실행 파일, Compose 설정을 검사했습니다. 이미지에서 꺼낸 서버로 임시 부모폰 두 대의 등록, TV 연결, 승인 전후 미디어 접근과 재시작 후 등록 유지를 시험했습니다. 배포용 TAR를 실제 DSM에서 가져와 실행하는 과정은 아직 검증하지 못했습니다.
 
 거실 SJ8570에서 TV를 끈 채 5분을 먼저 승인하고 부모폰을 닫은 뒤, LG 홈에서 YouTube를 직접 실행했습니다. NAS가 **300초**를 집계했고 1분 전 알림 요청을 기록했습니다. 만료 후 **약 0.45초** 뒤 MyTV 복귀를 확인했습니다. 이 결과는 해당 집에서의 한 차례 측정이며 다른 모델의 성능을 보장하지 않습니다.
 
