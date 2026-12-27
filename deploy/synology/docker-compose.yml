@@ -1,0 +1,40 @@
+# MyTV Manager 0.4.19 · Synology Container Manager
+# 먼저 CPU에 맞는 이미지 파일을 가져오고 프로젝트 폴더 안에 data 폴더를 만드세요.
+# 아래 UID:GID, NAS 주소, TV 주소는 예시입니다. 실제 값으로 바꾸세요.
+services:
+  onair:
+    image: localhost/mytv-manager:0.4.19
+    user: "1026:100"                    # 1. 서비스 계정의 UID:GID
+    network_mode: host
+    init: true
+    read_only: true
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      PARENT_BIND: &nas "192.168.50.10" # 2. NAS의 집 안 IPv4
+      TV_BIND: *nas
+      TV_HOST: "192.168.50.20"          # 3. TV의 집 안 IPv4
+      TV_CONTROL: "observe"             # 모델 확인 후 SJ8570으로 변경
+      TV_WAKE_LAUNCHER: "0"
+      TV_LEGACY: "0"
+      PUBLIC_ORIGIN: ""
+      MEDIA_ROOT: /media
+      MEDIA_FOLDERS: '["21.MOVIE","22.한국 드라마","23.해외 드라마","24.TV"]'
+    volumes:
+      - type: bind
+        source: ./data
+        target: /app/.local/home
+        bind:
+          create_host_path: false
+      # 선택 사항입니다. 사용할 줄의 #을 제거하고 왼쪽 경로만 실제 폴더로 바꾸세요.
+      # - "/volume1/video/movies:/media/21.MOVIE:ro"
+      # - "/volume1/video/drama-kr:/media/22.한국 드라마:ro"
+      # - "/volume1/video/drama-world:/media/23.해외 드라마:ro"
+      # - "/volume1/video/variety:/media/24.TV:ro"
+      # - "./.mytv-plex:/app/.mytv-plex:ro"
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
