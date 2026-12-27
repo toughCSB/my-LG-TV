@@ -1,0 +1,71 @@
+services:
+  onair:
+    image: node:22-bookworm-slim
+    user: "${ONAIR_UID:?}:${ONAIR_GID:?}"
+    working_dir: /app
+    command: ["node", "server/main.js"]
+    restart: unless-stopped
+    read_only: true
+    init: true
+    network_mode: host
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      NODE_ENV: production
+      PORT: "4381"
+      PARENT_BIND: "${NAS_LAN_IP:?set NAS_LAN_IP}"
+      TV_BIND: "${NAS_LAN_IP:?set NAS_LAN_IP}"
+      TV_HOST: "${TV_LAN_IP:?set TV_LAN_IP}"
+      TV_CONTROL: "${TV_CONTROL:-observe}"
+      TV_WAKE_LAUNCHER: "0"
+      TV_LEGACY: "0"
+      PUBLIC_ORIGIN: "${PUBLIC_ORIGIN:-}"
+      MEDIA_ROOT: /media
+      MEDIA_FOLDERS: '["21.MOVIE","22.한국 드라마","23.해외 드라마","24.TV"]'
+    volumes:
+      - type: bind
+        source: ../..
+        target: /app
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./data
+        target: /app/.local/home
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${MOVIES_DIR:?set the media source}"
+        target: /media/21.MOVIE
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${DRAMA_KR_DIR:?set the media source}"
+        target: /media/22.한국 드라마
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${DRAMA_WORLD_DIR:?set the media source}"
+        target: /media/23.해외 드라마
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${VARIETY_DIR:?set the media source}"
+        target: /media/24.TV
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4381/',{signal:AbortSignal.timeout(3000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 8s
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"

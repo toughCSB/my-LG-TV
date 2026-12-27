@@ -1,0 +1,21 @@
+{
+  "name": "MyTV 매니저",
+  "short_name": "MyTV 매니저",
+  "description": "우리 집 TV 시청 승인과 잔여시간, 앱별 시청 통계를 관리합니다.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "lang": "ko",
+  "display": "standalone",
+  "background_color": "#0d1019",
+  "theme_color": "#0d1019",
+  "prefer_related_applications": false,
+  "icons": [
+    {"src":"/mytv-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"/mytv-512.png","sizes":"512x512","type":"image/png","purpose":"any"}
+  ],
+  "shortcuts": [
+    {"name":"시청 관리","url":"/#home"},
+    {"name":"시청 통계","url":"/#history"}
+  ]
+}

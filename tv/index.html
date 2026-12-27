@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MyTV 매니저</title>
+    <link rel="icon" href="mytv-80.png" />
+    <link rel="stylesheet" href="screen.css" />
+    <script src="webOSTV.js"></script>
+    <script src="tv-icons.js"></script>
+    <script src="services.js"></script>
+  </head>
+  <body data-theme="ambient">
+    <div id="panorama" aria-hidden="true"></div>
+    <header>
+      <b><span id="logo"></span>MyTV 매니저</b><span id="context">거실 TV</span>
+      <span id="summary"></span><span id="date"></span><time id="now"></time>
+    </header>
+    <aside id="ambient" aria-label="서울 시간과 강남구 날씨">
+      <div id="clock"><time id="homeTime"></time><div id="homeDate"></div></div>
+      <div id="weather"></div>
+      <div id="outlook" aria-label="강남구 오늘과 내일 예보"></div>
+    </aside>
+    <div id="offlineBanner" hidden></div>
+    <main id="page"></main>
+    <div id="tips">◀ ▲ ▼ ▶ &nbsp; 이동　　● 선택　　↩ 뒤로</div>
+    <div id="flash"></div>
+    <section id="watch" hidden>
+      <div id="timeWarning" role="alert" hidden></div>
+      <video id="video" playsinline></video>
+      <div id="subtitle" hidden></div>
+      <div id="watchHud">
+        <div class="hud-top">
+          <div id="caption"></div>
+          <div id="watchRemain"></div>
+        </div>
+        <div class="hud-bottom">
+          <div class="episodeControls">
+            <button type="button" id="previousVideo" tabindex="-1"><b>7</b> ◀ 이전 영상</button>
+            <button type="button" id="nextVideo" tabindex="-1"><b>8</b> 다음 영상 ▶</button>
+          </div>
+          <div class="hud-row">
+            <span id="watchState"></span>
+            <span id="watchProfile"></span>
+            <span id="watchTime">00:00 / 00:00</span>
+          </div>
+          <div id="watchBar"><i id="watchFill"></i></div>
+          <div id="watchOptions">
+            <button id="pictureSwitch" tabindex="-1" type="button" title="화면비 변경">화면 맞춤</button>
+            <button id="subSwitch" tabindex="-1" type="button">자막 자동</button>
+            <div id="rates" aria-label="재생 속도"></div>
+          </div>
+          <div id="watchHint"><strong>1~5</strong> → 1.1~1.5배속　 <strong>0</strong> → 2배속　 <strong>9</strong> → 1배속　　▲ 표시 · ▼ 숨김　　◀ ▶ 10초　　OK 재생/멈춤　　<b class="picture-key">●</b> 화면비　　<b class="subtitle-key">●</b> 자막　　↩ 목록으로</div>
+        </div>
+      </div>
+    </section>
+    <script src="horizon.js"></script>
+    <script src="screen.js"></script>
+  </body>
+</html>
