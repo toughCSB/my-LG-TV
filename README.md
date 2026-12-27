@@ -13,9 +13,15 @@
 
 ### 1. TV에서 시간을 요청합니다
 
-앱을 고르고 **1시간**, **30분**, **기타** 중 하나를 선택합니다. 기타에서는 리모컨 방향키로 5분씩 조절합니다. 부모가 60초 안에 승인하면 선택했던 앱이 열립니다. 응답이 없으면 요청은 취소됩니다.
+홈에서 리모컨으로 **Netflix**에 초점을 맞추면 배경이 바뀝니다. 아래는 거실에 설치한 MyTV의 선택 화면입니다. 선택한 Netflix 버튼에 흰 테두리가 보이고, 제목 아래에 현재 할 수 있는 동작이 표시됩니다.
 
-![YouTube 선택 후 리모컨으로 1시간, 30분, 기타 중 하나를 고르는 시청 요청 화면](docs/screenshots/tv-request.jpg)
+![MyTV 홈에서 Netflix를 선택해 작품 모음 배경과 시청 요청 버튼이 표시된 모습](docs/screenshots/netflix-focus.jpg)
+
+OK를 누르면 **1시간**, **30분**, **기타** 중 하나를 선택합니다. 기타에서는 방향키로 5분씩 조절합니다. 부모가 60초 안에 승인하면 선택했던 앱이 열립니다. 응답이 없으면 요청은 취소됩니다.
+
+| Netflix에서 OK를 누른 직후 | YouTube에서 OK를 누른 직후 |
+|:---:|:---:|
+| ![Netflix 시청 시간 선택 화면](docs/screenshots/netflix-request.jpg) | ![YouTube 시청 시간 선택 화면](docs/screenshots/tv-request.jpg) |
 
 ### 2. 부모폰에서 승인하고 남은 시간을 조절합니다
 
@@ -55,7 +61,26 @@
 
 </details>
 
-화면은 공개본의 TV 앱과 부모 웹앱에 예시 데이터를 넣어 캡처했습니다. 날짜, 날씨, 요청과 시청 기록은 시연용입니다. 홈 버튼은 실제 설치본과 동일한 YouTube·Netflix·쿠팡플레이·Plex 로고와 Synology DS923+ 제품 이미지를 사용합니다. [이미지 출처와 파일 검증값](tv/art/sources.json)을 함께 기록했습니다. 앱별 광고 배경과 드라마 포스터는 공개본에서 프로젝트용 장면으로 대체했습니다.
+### 4. Plex로 영화 포스터와 작품 정보를 불러옵니다
+
+**48C2 시험판**에서는 NAS의 허용 폴더에 있는 영상을 Plex Media Server의 파일 경로와 대조합니다. 매칭되면 My Video에 포스터, 배경, 장르, 개봉 연도, 상영 시간과 줄거리가 표시됩니다. 포스터를 고르면 위쪽 작품 정보도 함께 바뀝니다.
+
+![My Video 포스터 보기. 그래비티, 듄, 라라랜드, 매트릭스, 아바타, 컨택트 중 듄을 선택한 화면](docs/screenshots/plex-posters.jpg)
+
+| 리모컨 1 · 목록 보기로 전환 | 리모컨 0 · 작품 상세 정보 |
+|:---:|:---:|
+| ![목록 보기에서 듄에 초점을 맞춘 화면](docs/screenshots/plex-list.jpg) | ![듄 포스터, 장르와 149분의 상영 시간이 나오는 상세 화면](docs/screenshots/plex-details.jpg) |
+
+작품 목록에서 **2**를 누르면 정렬 방식을 선택합니다. 재생을 시작하면 **0**은 배속 조작에 사용합니다. [Plex 경로와 토큰 설정](docs/SETUP.md#5-다른-환경에-맞게-수정하기)을 확인하세요. 거실 SJ8570의 기본 구성에서는 Plex 없이 폴더와 파일을 탐색합니다.
+
+<details>
+<summary>화면 캡처와 이미지 출처</summary>
+
+- 홈과 부모폰은 공개본에서 캡처했습니다. YouTube·Netflix·쿠팡플레이·Plex 로고와 Synology DS923+ 사진은 거실 설치본과 같은 파일을 사용합니다. [출처와 SHA-256](tv/art/sources.json)을 확인할 수 있습니다.
+- Netflix 선택 화면은 [Netflix 한국 홈페이지](https://www.netflix.com/kr/)의 작품 모음 배경을 사용한 개인 설치본을 PC에서 실행해 캡처했습니다. 공개 패키지의 앱별 배경과 드라마 폴더에는 프로젝트용 이미지를 사용합니다.
+- Plex 화면은 NAS의 Plex에서 읽은 영화 여섯 편의 포스터와 메타데이터를 48C2용 My Video에 넣어 PC에서 캡처했습니다. 파일명과 용량, 시청 시간, 승인 상태는 예시입니다. 원본 영상이나 계정 정보는 저장소에 포함하지 않습니다.
+
+</details>
 
 ## 실제 집의 구성
 
@@ -131,7 +156,7 @@ npm run test:c2
 node tests/title-views.js
 ```
 
-TV 화면 캡처를 갱신하려면 `npm run build:tv` 후 `node scripts/screenshots.js`를 실행합니다. 부모폰 샘플 화면은 `node tests/parent-ui.js` 실행 후 `.local/parent-qa/session/`에서 확인할 수 있습니다.
+공개본의 홈·요청·보관함·영화 화면을 다시 캡처하려면 `npm run build:tv` 후 `node scripts/screenshots.js`를 실행합니다. 부모폰 샘플 화면은 `node tests/parent-ui.js` 실행 후 `.local/parent-qa/session/`에서 확인할 수 있습니다.
 
 ---
 
