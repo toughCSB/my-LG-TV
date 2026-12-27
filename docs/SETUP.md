@@ -2,6 +2,8 @@
 
 [← MyTV 매니저](../README.md)
 
+TV 앱을 바로 설치하려면 [Developer Mode 켜기](#tv에서-developer-mode-켜기)부터 시작하세요. [릴리스 IPK](https://github.com/toughCSB/my-LG-TV/releases/tag/v0.4.19)를 사용하면 개발 PC에서 Node.js나 webOS CLI를 설치하거나 앱을 빌드하는 과정을 건너뛸 수 있습니다. NAS의 MyTV 서버와 부모폰 등록은 별도로 준비합니다.
+
 이 문서에서는 예시로 NAS를 `192.168.50.10`, 거실 TV를 `192.168.50.20`으로 표기합니다. **본인의 주소로 교체하세요.** 운영 중인 NAS에 이미 MyTV 서버가 있는 경우에는 별도 포트와 데이터 디렉터리를 준비하기 전까지 두 번째 서버를 실행하지 마세요.
 
 ## 1. 설치 전 확인
@@ -104,7 +106,23 @@ docker compose exec onair node scripts/parents.js init-pin
 
 개발자 모드에는 사용 기한이 있습니다. 만료 전에 TV를 인터넷에 연결하고 **EXTEND**를 눌러 연장하세요. 만료 후 재부팅 등으로 개발자 모드가 해제되면 설치했던 개발용 앱이 삭제됩니다. [LG 공식 문서에서 TV 화면 예시 보기](https://webostv.developer.lge.com/develop/getting-started/developer-mode-app)
 
+### 빌드 없이 IPK 설치하기
+
+1. PC에서 **[SJ8570 거실용 IPK](https://github.com/toughCSB/my-LG-TV/releases/download/v0.4.19/com.private.onair_0.4.19_all.ipk)**를 받습니다. 파일은 압축을 풀지 않고 그대로 사용합니다. [OLED48C2 시험용 IPK](https://github.com/toughCSB/my-LG-TV/releases/download/v0.4.19/com.private.onair.c2_0.4.19_all.ipk)는 [별도 시험 서버](#5-다른-환경에-맞게-수정하기)에만 연결합니다.
+2. PC 운영체제에 맞는 [webOS Dev Manager](https://github.com/webosbrew/dev-manager-desktop/releases/latest)를 설치합니다. 이 프로그램은 webOS TV에 앱을 설치할 수 있는 [오픈 소스 도구](https://github.com/webosbrew/dev-manager-desktop)입니다.
+3. TV의 **Developer Mode → Key Server**를 켭니다. PC의 webOS Dev Manager에서 TV 추가를 선택하고 개발자 모드 방식으로 TV의 IP와 화면에 표시된 **Passphrase 6글자**를 입력합니다. 대소문자를 구분합니다.
+4. 연결한 모델과 IP를 확인한 뒤 **Apps → Install**에서 내려받은 `.ipk`를 선택합니다. 설치가 끝나면 TV 앱 목록에서 **MyTV 매니저**를 엽니다.
+5. SJ8570에서는 아래 명령어 단계를 건너뛰고 **[MyTV 서버와 TV 연결](#mytv-서버와-tv-연결)**로 이동합니다.
+
+다운로드한 파일을 확인하려면 [SHA256SUMS.txt](https://github.com/toughCSB/my-LG-TV/releases/download/v0.4.19/SHA256SUMS.txt)에서 같은 파일명의 값을 찾습니다. Windows PowerShell에서 다운로드 폴더를 열고 아래 명령의 결과와 비교합니다. 48C2 시험판은 파일명에 `.c2`가 포함됩니다.
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath .\com.private.onair_0.4.19_all.ipk
+```
+
 ### PC에서 빌드하고 TV에 연결하기
+
+소스 코드를 수정하거나 명령줄에서 직접 패키징할 때 사용하는 절차입니다. 위에서 IPK를 설치했다면 이 단계는 필요 없습니다.
 
 개발 PC에서 [저장소](https://github.com/toughCSB/my-LG-TV)를 내려받고 `package.json`이 있는 폴더에서 실행합니다. 프로젝트에 webOS CLI가 포함되어 있어 `npm ci`로 함께 설치됩니다.
 
@@ -123,7 +141,7 @@ npx --no-install ares-novacom -d living --getkey
 npx --no-install ares-device -d living -i
 ```
 
-### IPK 설치와 MyTV 등록
+### 명령줄에서 IPK 설치하기
 
 **모델과 주소를 먼저 대조합니다.** 아래 예시는 거실용 0.4.19입니다. 다른 버전에서는 [빌드 스크립트](../scripts/package.js)가 생성한 `dist/onair.json`의 파일명을 확인합니다. 같은 앱 ID가 이미 설치돼 있으면 업데이트됩니다.
 
@@ -131,6 +149,8 @@ npx --no-install ares-device -d living -i
 npx --no-install ares-install -d living dist/com.private.onair_0.4.19_all.ipk
 npx --no-install ares-install -d living -l
 ```
+
+### MyTV 서버와 TV 연결
 
 1. TV 앱부터 설치했다면 [NAS 관리 서버](#2-nas에서-관리-서버-준비)와 [부모폰 등록](#3-부모폰-등록과-부모-모드-pin)을 먼저 마칩니다. 모델이 SJ8570 계열이고 TV의 제어 요청을 허용했다면 NAS의 `.env`에서 `TV_CONTROL=SJ8570`으로 바꾸고 `docker compose up -d`를 실행합니다. 연결이 새로 요청되면 확인합니다.
 2. 부모폰의 **설정 → 기기 연결 → TV 런처 → 번호 발급**에서 일회용 여덟 자리 번호를 받습니다.

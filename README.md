@@ -2,6 +2,19 @@
 
 **LG 스마트 TV도 직접 커스텀할 수 있습니다.** [2017년형 LG SJ8570](https://www.lg.com/ca_en/tv-soundbars/nanocell/75sj8570/)에 우리 가족을 위한 홈 앱을 만들어 설치했습니다. 리모컨으로 자주 쓰는 앱을 열고, NAS에 있는 영화를 포스터로 고르고, 부모폰으로 시청 시간을 승인합니다.
 
+## TV 앱 다운로드
+
+**MyTV 매니저 v0.4.19** · PC에서 TV 모델에 맞는 IPK 한 개를 받으세요. 소스 코드를 빌드할 필요가 없습니다.
+
+| 다운로드 | 사용할 환경 |
+| --- | --- |
+| **[SJ8570 거실용 IPK 내려받기](https://github.com/toughCSB/my-LG-TV/releases/download/v0.4.19/com.private.onair_0.4.19_all.ipk)** · 38.6 MB | 거실용 서버와 연결합니다. 시청 시간 관리와 My Video의 Plex 포스터 보기를 지원합니다. |
+| [OLED48C2 시험용 IPK 내려받기](https://github.com/toughCSB/my-LG-TV/releases/download/v0.4.19/com.private.onair.c2_0.4.19_all.ipk) · 39.0 MB | 별도 48C2 시험 서버가 필요합니다. 전원 끄기와 HDMI 전환은 차단됩니다. |
+
+[빌드 없이 설치하는 방법](docs/SETUP.md#빌드-없이-ipk-설치하기) · [릴리스 안내](https://github.com/toughCSB/my-LG-TV/releases/tag/v0.4.19) · [SHA-256 확인값](https://github.com/toughCSB/my-LG-TV/releases/download/v0.4.19/SHA256SUMS.txt)
+
+IPK에는 TV 앱만 들어 있습니다. TV에 설치할 때는 **LG Developer Mode**가 필요하고, 시청 승인과 NAS 영상 재생에는 **[같은 네트워크의 MyTV 관리 서버](docs/SETUP.md#2-nas에서-관리-서버-준비)**가 필요합니다. 다른 모델은 [호환 조건](#우리-집-lg-tv에서도-가능할까요)을 먼저 확인하세요.
+
 ![MyTV 홈. 서울 시각과 강남구 이틀 예보, 다섯 개 앱과 시간 요청 바로가기](docs/screenshots/tv-home.jpg)
 
 [PC에서 먼저 체험하기](#내-pc에서-체험하기) · [TV에 설치하기](docs/SETUP.md#4-sj8570에-tv-앱-설치) · [Plex 포스터 보기](#4-plex로-영화-포스터와-작품-정보를-불러옵니다) · [환경별 수정 지점](#우리-집과-환경이-다르다면)
@@ -15,8 +28,8 @@ TV 앱 스토어에서 **Developer Mode**를 검색해 보세요. 이 앱을 설
 ### 처음 설치하는 순서
 
 1. **TV에서 개발자 모드 켜기** — [LG 개발자 계정](https://webostv.developer.lge.com/)을 만들고 TV 앱 스토어에서 **Developer Mode**를 설치합니다. 앱에서 로그인한 뒤 **Dev Mode Status**를 켜면 TV가 재부팅됩니다.
-2. **PC에서 앱 만들기** — PC와 TV를 같은 네트워크에 연결합니다. [저장소를 내려받고](#내-pc에서-체험하기) `npm ci`와 `npm run build:tv`를 실행하면 `dist/`에 TV용 설치 파일(`.ipk`)이 생깁니다.
-3. **TV에 설치하기** — PC에서 TV의 IP를 등록합니다. TV의 Developer Mode 앱에서 **Key Server**를 켜고 화면의 **Passphrase**를 PC에 입력해 연결한 뒤 IPK를 설치합니다. [연결·설치 명령 전체 보기](docs/SETUP.md#4-sj8570에-tv-앱-설치)
+2. **PC에서 설치 파일 받기** — PC와 TV를 같은 네트워크에 연결합니다. [모델에 맞는 IPK](#tv-앱-다운로드)와 PC용 [webOS Dev Manager](https://github.com/webosbrew/dev-manager-desktop/releases/latest)를 내려받습니다.
+3. **TV에 설치하기** — TV의 Developer Mode 앱에서 **Key Server**를 켭니다. PC의 webOS Dev Manager에 TV의 IP와 **Passphrase**를 입력해 연결하고 **Apps → Install**에서 내려받은 IPK를 선택합니다. [단계별 안내](docs/SETUP.md#빌드-없이-ipk-설치하기)
 4. **가족 기기 연결하기** — [NAS에 관리 서버를 준비](docs/SETUP.md#2-nas에서-관리-서버-준비)하고 부모폰을 등록합니다. 부모폰에서 발급한 **8자리 연결 번호**를 TV의 MyTV 앱에 입력하면 됩니다.
 
 처음엔 [홈 화면 스타일](tv/screen.css)에서 배경색이나 버튼 크기를 바꿔 다시 빌드해 보세요. 앱 바로가기는 [서비스 목록](tv/services.cjs)과 [홈 화면 코드](tv/screen.js)의 `home()`에서 구성합니다.
@@ -150,7 +163,7 @@ npm run demo
 2. TV에서 YouTube를 선택해 30분을 요청합니다. 부모 화면에서 승인하고 잔여 시간과 현재 앱을 확인합니다.
 3. 5분을 추가하고 다시 차감해 봅니다. 실기기 전원과 앱은 바뀌지 않습니다.
 
-실제 TV와 연결할 때는 **[NAS 준비부터 부모폰 및 TV 등록까지](docs/SETUP.md)** 순서대로 진행하세요. 설치 파일은 `npm run build:tv`로 직접 빌드합니다.
+실제 TV와 연결할 때는 **[NAS 준비부터 부모폰 및 TV 등록까지](docs/SETUP.md)** 순서대로 진행하세요. 기본 앱은 [릴리스 IPK](https://github.com/toughCSB/my-LG-TV/releases/tag/v0.4.19)로 설치할 수 있습니다. 코드를 수정했다면 [직접 빌드하는 방법](docs/SETUP.md#pc에서-빌드하고-tv에-연결하기)을 따르세요.
 
 ## 우리 집과 환경이 다르다면
 
