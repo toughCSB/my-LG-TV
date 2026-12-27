@@ -1099,8 +1099,12 @@
     return parts.join('　/　');
   }
   // Optional artwork and refreshes must not interrupt playback or mark the TV offline.
+  function canLoadArtwork() {
+    return nativeApp && key && !offline && !document.hidden && !playing && !playStarting &&
+      canControlTv(state) && targetApproved(state,'nas');
+  }
   function backgroundMedia(payload, done) {
-    if (!c2 || !key || offline || document.hidden || !targetApproved(state,'nas')) return;
+    if (!canLoadArtwork()) return;
     var x = new XMLHttpRequest(), seq = listSeq;
     x.open('POST',server+'/api/media',true);
     x.timeout = 6500;
@@ -1108,8 +1112,7 @@
     x.setRequestHeader('X-OnAir','1');
     x.setRequestHeader('X-TV',key);
     x.onload = function () {
-      if (x.status !== 200 || seq !== listSeq || document.hidden || offline ||
-          playing || playStarting || !targetApproved(state,'nas')) return;
+      if (x.status !== 200 || seq !== listSeq || !canLoadArtwork()) return;
       var response;
       try { response = JSON.parse(x.responseText); } catch (ignore) { return; }
       done(response);
@@ -1118,7 +1121,7 @@
   }
   function requestImage(node,item,kind) {
     if (!node || !item || !item.movie || !item.movie[kind]) return;
-    var id = item.id;
+    var id = item.id, seq = listSeq;
     backgroundMedia({tv:true,path:id,artwork:kind}, function (res) {
       if (!page.contains(node) || node.getAttribute('data-path') !== id) return;
       var src = res.image;
@@ -1126,7 +1129,7 @@
         var img = new Image();
         img.alt = '';
         img.onload = function () {
-          if (!page.contains(node) || node.getAttribute('data-path') !== id || !targetApproved(state,'nas')) return;
+          if (seq !== listSeq || !canLoadArtwork() || !page.contains(node) || node.getAttribute('data-path') !== id) return;
           node.classList.add('has-picture');
           node.appendChild(img);
         };
@@ -1158,7 +1161,7 @@
       renderLibrary(focus);
     });
   }
-  if (c2) setInterval(refreshTitles,60000);
+  if (nativeApp) setInterval(refreshTitles,60000);
   function titlePreview(index) {
     var x = files[index], head = el('titleInfo');
     if (!head || !x || head.getAttribute('data-path') === x.id) return;
@@ -1476,7 +1479,7 @@
   }
   function browse(dir, preferFocus, clicked) {
     var seq = ++listSeq;
-    api('media', {path:dir,tv:true,details:c2}, function (res) {
+    api('media', {path:dir,tv:true,details:nativeApp}, function (res) {
       if (seq !== listSeq || !targetApproved(state,'nas') || document.hidden) return;
       if (clicked && dir.indexOf('/') >= 0 && !shelfArt(dir) && !movieShelves[dir]) {
         var videos = res.items.filter(function (x) { return !x.folder; });

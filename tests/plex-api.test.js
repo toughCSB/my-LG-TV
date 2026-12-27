@@ -6,7 +6,10 @@ import {randomBytes} from 'node:crypto';
 import {start} from '../server/app.js';
 import test from 'node:test';
 
-test('PMS metadata only reaches an approved foreground TV, even if approval ends mid-request',async ()=>{
+for (const [model,arm,appId] of [
+  ['OLED48C2KNA','C2_TEST','com.private.onair.c2'],
+  ['75SJ8570-UB',true,'com.private.onair'],
+]) test(model+' Plex metadata only reaches an approved foreground TV, even if approval ends mid-request',async ()=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mytv-view-'));
   const root=path.join(dir,'media'), mounts=['21.MOVIE','22.한국 드라마','23.해외 드라마','24.TV'];
   const folder='21.MOVIE/New Movie';
@@ -17,13 +20,12 @@ test('PMS metadata only reaches an approved foreground TV, even if approval ends
     async decorate(dir,rows){if (dir===folder) rows[0].movie={title:'신작',poster:true,art:true};},
     async artwork(){pending.resolve();return image.promise;}
   };
-  const appId='com.private.onair.c2';
-  const info={online:true,armed:true,status:'연결됨',model:'OLED48C2KNA',current:appId,apps:[]};
+  const info={online:true,armed:true,status:'연결됨',model,current:appId,apps:[]};
   const originalNow=Date.now, offset=Date.parse('2026-12-21T12:00:00+09:00')-originalNow();
   Date.now=()=>originalNow()+offset;
   let device,app,cookie='';
   try {
-    app=await start({dir,root,mounts,port:0,host:'192.168.1.20',arm:'C2_TEST',plex,
+    app=await start({dir,root,mounts,port:0,host:'192.168.1.20',arm,plex,
       connect(options){device=options;return {info,stop(){},async effects(){}};}
     });
     device.source('nas',false,{appId});
@@ -50,7 +52,11 @@ test('PMS metadata only reaches an approved foreground TV, even if approval ends
     assert.notEqual((await call('media',picture)).code,200);
     info.current='com.webos.app.hdmi3';
     assert.notEqual((await call('media',picture,tv)).code,200);
+    assert.equal((await call('media',req,tv)).items.some(x=>x.movie),false);
     info.current=appId;
+    info.online=false;
+    assert.notEqual((await call('media',picture,tv)).code,200);
+    info.online=true;
     const serving=call('media',picture,tv);
     await Promise.race([pending.promise,serving.then(()=>assert.fail('image finished before approval check'))]);
     assert.equal((await call('stop',{rev:(await call('state')).rev})).code,200);

@@ -1,6 +1,6 @@
 {
   "id": "com.private.onair",
-  "version": "0.4.18",
+  "version": "0.4.19",
   "type": "web",
   "requiredACG": ["application.launcher"],
   "main": "index.html",

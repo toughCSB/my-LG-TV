@@ -120,7 +120,8 @@ export async function start({
   const pinFile = path.join(dir, 'parent-pin.json');
   const verifyPin = parentPin(() => fs.existsSync(pinFile) && JSON.parse(fs.readFileSync(pinFile, 'utf8')));
   const c2 = arm === 'C2_TEST';
-  const artwork = c2 ? (plex || plexCatalog({tokenFile:path.join(project,'.mytv-plex')})) : null;
+  const artwork = !demo && (c2 || arm === true)
+    ? (plex || plexCatalog({tokenFile:path.join(project,'.mytv-plex')})) : null;
   const launcherId = c2 ? Services.c2Id : 'com.private.onair';
   if (c2) {
     check(!demo && host && !legacy, '48C2 테스트는 전용 TV 주소와 보안 연결이 필요합니다.');

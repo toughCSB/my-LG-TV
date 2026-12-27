@@ -1,11 +1,12 @@
-// Exercise the actual staged C2 app without contacting the TV, the NAS or any public host.
+// Exercise the staged TV package without contacting the TV, the NAS or any public host.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {chromium} from 'playwright-core';
 
-const out='.local/visual-045/';
+const sj=process.argv.includes('--sj');
+const out=sj?'.local/visual-sj-0419/':'.local/visual-045/';
 fs.mkdirSync(out,{recursive:true});
 // Local JPEG fixtures exercise the same MIME check as a Plex response.
 const sample=[
@@ -17,6 +18,7 @@ const sample=[
  ['사랑의 불시착','phone-stats.jpg',75,0,2019,'로맨스','우연한 만남으로 시작된 두 사람의 이야기.']
 ];
 const state={credit:2700,left:2700,unified:true,requests:[],approved:[],denied:[],tvOnline:true,tvCanControl:true,tvStatus:'48C2 테스트 · 연결됨',app:'nas',folder:'미디어',books:[],favorites:[],youtubeId:'youtube.leanback.v4'};
+if(sj)state.tvStatus='연결됨';
 const target='추천 시리즈';
 const rows=sample.map(([title,poster,minutes,position,year,genre,overview],i)=>{
  const name=title+' ('+year+').1080p.WEB-DL.HEVC.AAC.mkv';
@@ -48,7 +50,10 @@ try {
      const buf=fs.readFileSync('docs/screenshots/'+name);
      json={image:'data:image/jpeg;base64,'+buf.toString('base64')};
      count++;
-   } else if(op==='media') json={items:q.path===target?rows:[{name:target,id:target,folder:true}]};
+   } else if(op==='media'){
+     if(!q.tv || !q.details)errors.push('missing TV metadata request');
+     json={items:q.path===target?rows:[{name:target,id:target,folder:true}]};
+   }
    else if(op==='play') errors.push('unexpected playback');
    await route.fulfill({headers,json});
  });
@@ -59,7 +64,7 @@ try {
   Array.from(document.querySelectorAll('.title-item,.title-actions,.title-nav button')).every(el=>{
    const r=el.getBoundingClientRect();return r.top>=0 && r.left>=0 && r.right<=innerWidth+1 && r.bottom<innerHeight;
   }));
- await p.goto(pathToFileURL(path.resolve('.local/ipk-c2/index.html')).href);
+ await p.goto(pathToFileURL(path.resolve(sj?'.local/ipk-app/index.html':'.local/ipk-c2/index.html')).href);
  await p.locator('.channel.nas').click();
  await p.locator('.collection').first().click();
  await p.locator('.title-back.has-picture').waitFor();
