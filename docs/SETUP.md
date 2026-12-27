@@ -96,7 +96,17 @@ docker compose exec onair node scripts/parents.js init-pin
 
 ## 4. SJ8570에 TV 앱 설치
 
-개발 PC에서 [LG webOS TV 개발자 사이트](https://webostv.developer.lge.com/)의 Developer Mode 설정을 마치고 TV와 개발 PC를 같은 네트워크에 둡니다. 아래 명령은 개발 PC의 저장소 루트에서 실행합니다.
+### TV에서 Developer Mode 켜기
+
+1. TV와 개발 PC를 같은 집 네트워크에 연결합니다. PC에서 [LG webOS TV 개발자 사이트](https://webostv.developer.lge.com/)에 접속해 **SIGN IN**에서 계정을 준비합니다.
+2. TV 앱 스토어에서 **Developer Mode**를 검색해 설치합니다. TV에서 앱을 열고 LG 개발자 계정으로 로그인합니다. PC에서 로그인한 뒤에도 TV 앱에서 별도로 로그인해야 합니다.
+3. **Dev Mode Status**를 켜면 TV가 재부팅됩니다. Developer Mode 앱을 다시 열고 TV의 IP 주소와 **Remain Session**을 확인합니다.
+
+개발자 모드에는 사용 기한이 있습니다. 만료 전에 TV를 인터넷에 연결하고 **EXTEND**를 눌러 연장하세요. 만료 후 재부팅 등으로 개발자 모드가 해제되면 설치했던 개발용 앱이 삭제됩니다. [LG 공식 문서에서 TV 화면 예시 보기](https://webostv.developer.lge.com/develop/getting-started/developer-mode-app)
+
+### PC에서 빌드하고 TV에 연결하기
+
+개발 PC에서 [저장소](https://github.com/toughCSB/my-LG-TV)를 내려받고 `package.json`이 있는 폴더에서 실행합니다. 프로젝트에 webOS CLI가 포함되어 있어 `npm ci`로 함께 설치됩니다.
 
 ```sh
 npm ci
@@ -104,21 +114,25 @@ npm run build:tv
 npx --no-install ares-setup-device
 ```
 
-대화형 설정에서 TV를 `living`이라는 별칭으로 추가합니다. 호스트는 TV의 실제 주소, 개발자 모드 SSH 포트는 `9922`, 사용자 이름은 `prisoner`입니다. TV의 Key Server를 켜고 다음 명령의 입력창에서만 TV에 표시된 Passphrase를 사용합니다.
+대화형 설정에서 **add**를 선택하고 TV를 `living`이라는 별칭으로 추가합니다. 호스트는 TV의 실제 IP 주소, 포트는 `9922`, 사용자 이름은 `prisoner`입니다. SSH 비밀번호 칸은 비워 둡니다.
+
+이제 TV의 Developer Mode 앱에서 **Key Server**를 켭니다. 아래 첫 명령의 `input passphrase` 입력창에 **TV 화면 왼쪽 아래의 Passphrase 6글자**를 대소문자까지 맞춰 입력합니다. 연결이 거절되면 TV에서 Key Server가 여전히 켜져 있는지 확인하세요.
 
 ```sh
 npx --no-install ares-novacom -d living --getkey
 npx --no-install ares-device -d living -i
 ```
 
-**모델과 주소를 먼저 대조합니다.** 아래 예시는 거실용 0.4.18입니다. 다음 버전에서는 [빌드 스크립트](../scripts/package.js)가 생성한 `dist/onair.json`의 파일명을 확인합니다. 같은 앱 ID가 이미 설치돼 있으면 업데이트됩니다.
+### IPK 설치와 MyTV 등록
+
+**모델과 주소를 먼저 대조합니다.** 아래 예시는 거실용 0.4.19입니다. 다른 버전에서는 [빌드 스크립트](../scripts/package.js)가 생성한 `dist/onair.json`의 파일명을 확인합니다. 같은 앱 ID가 이미 설치돼 있으면 업데이트됩니다.
 
 ```sh
-npx --no-install ares-install -d living dist/com.private.onair_0.4.18_all.ipk
+npx --no-install ares-install -d living dist/com.private.onair_0.4.19_all.ipk
 npx --no-install ares-install -d living -l
 ```
 
-1. 모델이 SJ8570 계열이고 TV의 제어 요청을 허용했다면 NAS의 `.env`에서 `TV_CONTROL=SJ8570`으로 바꾸고 `docker compose up -d`를 실행합니다. 연결이 새로 요청되면 확인합니다.
+1. TV 앱부터 설치했다면 [NAS 관리 서버](#2-nas에서-관리-서버-준비)와 [부모폰 등록](#3-부모폰-등록과-부모-모드-pin)을 먼저 마칩니다. 모델이 SJ8570 계열이고 TV의 제어 요청을 허용했다면 NAS의 `.env`에서 `TV_CONTROL=SJ8570`으로 바꾸고 `docker compose up -d`를 실행합니다. 연결이 새로 요청되면 확인합니다.
 2. 부모폰의 **설정 → 기기 연결 → TV 런처 → 번호 발급**에서 일회용 여덟 자리 번호를 받습니다.
 3. TV에서 MyTV 매니저를 열고 NAS 주소를 입력합니다. 예시 주소는 `http://192.168.50.10:4381`입니다. 3분 안에 여덟 자리 번호를 입력합니다.
 4. 부모폰의 현재 앱이 TV와 일치하는지 확인합니다. 연결 번호가 만료되면 새로 발급합니다. 개발자 모드 유지 시간도 정기적으로 확인하세요.
@@ -130,8 +144,18 @@ npx --no-install ares-install -d living -l
 - **공유 폴더** · 예제는 NAS의 실제 폴더를 컨테이너 안에서 `/media/21.MOVIE`, `22.한국 드라마`, `23.해외 드라마`, `24.TV`로 연결합니다. 경로가 다르면 우선 호스트 경로만 바꾸세요. 폴더 개수나 내부 이름도 바꾼다면 `MEDIA_FOLDERS`, 마운트 대상과 TV 분류를 함께 맞춥니다. 사용하지 않는 폴더 자리에 NAS 최상위 폴더를 지정하지 마세요.
 - **다른 TV** · [모델 검사](../server/tv.js), [실행 앱 ID](../tv/services.cjs), [전경·시간 처리](../server/time.js), [기기 출처 검사](../server/app.js)를 확인합니다. 실제 모델의 앱 목록과 동작이 다를 수 있습니다. 새 모델은 관찰 모드와 모의 시험에서 시작하고 앱 전환, 시간 만료, HDMI 보호를 개별 확인하세요.
 - **48C2 시험판** · `npm run build:c2`는 `com.private.onair.c2`를 별도로 빌드합니다. 별도 서버와 데이터 디렉터리를 준비하고 `TV_CONTROL=C2_TEST`를 사용합니다. 거실 서버와 포트가 충돌하지 않도록 격리하세요. 기본 거실용 Compose는 SJ8570용입니다.
-- **Plex** · 시험판의 [Plex 코드](../server/plex.js)는 NAS 내부의 `127.0.0.1:32400`, `/volume3/` 경로, 네 폴더를 가정합니다. 해당 경로와 접근 범위가 일치할 때만 사용하세요. `.mytv-plex`에는 읽기 용도로 제한한 토큰을 사용하고 소스에 값을 넣지 마세요. 거실용 기본 구성은 Plex 연동 없이 동작합니다.
 - **날씨** · Open-Meteo에 강남구청의 고정 좌표로 예보를 요청합니다. NAS의 영상명이나 부모폰 위치를 날씨 요청에 넣지 않습니다. 지역을 바꾸면 예보 좌표, TV 지역명과 시각 계산을 함께 수정하세요.
+
+### Plex 포스터 연결
+
+거실 SJ8570은 **TV 앱 0.4.19와 해당 버전의 NAS 서버를 함께** 사용합니다. 48C2 시험판도 같은 방식으로 조회합니다. Plex는 선택 사항이며, 데모와 관찰 모드에서는 실제 Plex 정보를 요청하지 않습니다.
+
+1. **서버 위치** — [Plex 연동 코드](../server/plex.js)는 MyTV와 같은 NAS에서 실행되는 Plex Media Server에 `127.0.0.1:32400`으로 접속합니다. 예제 Compose는 호스트 네트워크를 사용합니다.
+2. **파일 경로** — Plex가 보고하는 파일 경로와 MyTV의 상대 경로가 일치해야 합니다. 예를 들어 Plex의 `/volume3/21.MOVIE/New Movie/작품.mkv`와 MyTV의 `/media/21.MOVIE/New Movie/작품.mkv`는 같은 작품입니다. 다른 경로를 쓰면 [`localPath`와 `allowed`](../server/plex.js)를 환경에 맞추세요. Compose의 호스트 경로만 바꿔도 Plex가 보고하는 경로는 그대로입니다.
+3. **토큰 보관** — NAS에서 필요한 라이브러리만 볼 수 있는 Plex 계정의 토큰을 준비합니다. NAS의 저장소 루트에서 `package.json` 옆에 `.mytv-plex` 일반 파일을 만들고 서버 실행 계정만 읽을 수 있게 권한을 `0600`으로 설정한 뒤 토큰 한 줄을 저장합니다. 예제 Compose는 이 파일을 `/app/.mytv-plex`로 읽기 전용으로 연결합니다. 토큰을 TV, 명령행 인자, 이슈, 커밋이나 배포 파일에 넣지 마세요.
+4. **TV에서 확인** — 시청을 승인하고 **My Video → 영화 → 최신영화**에서 포스터를 선택합니다. **1**로 보기 전환, **2**로 정렬, **0**으로 상세 정보를 확인합니다. NAS는 이미지 요청 전후에 시청 승인과 TV의 현재 앱을 확인합니다.
+
+새 영상을 넣은 뒤에는 Plex가 먼저 인식해야 합니다. MyTV의 목록 캐시는 45초이며, TV에서 작품을 선택해 둔 동안 60초마다 변경을 확인합니다. 포스터가 계속 보이지 않으면 Plex의 작품 매칭 상태와 파일 경로, 토큰 파일의 소유자 및 권한을 확인하세요. Plex 조회가 실패해도 파일 탐색과 원본 재생은 가능합니다.
 
 ## 6. 실제 시청 전 점검
 
